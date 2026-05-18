@@ -7,6 +7,7 @@ include("includes/header.php");
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
+$user_id = $_SESSION['user_id'] ?? 0;
 
 // Handle add to cart
 if (isset($_GET['action']) && $_GET['action'] === 'add' && isset($_GET['id'])) {
@@ -44,39 +45,36 @@ if (isset($_GET['action']) && $_GET['action'] === 'remove' && isset($_GET['id'])
 }
 
 // Handle update quantities
-if (isset($_POST['update'])) {
+if (isset($_POST['update']) && !empty($_POST['qty']) && is_array($_POST['qty'])) {
     foreach ($_POST['qty'] as $id => $qty) {
-        $_SESSION['cart'][$id]['quantity'] = max(1, intval($qty));
+        if (isset($_SESSION['cart'][$id])) {
+            $_SESSION['cart'][$id]['quantity'] = max(1, intval($qty));
+        }
     }
 }
 
 // ✅ Handle checkout → save order and redirect
 if (isset($_POST['checkout'])) {
-    if (!empty($_SESSION['cart'])) {
+    if (empty($user_id)) {
+        echo "<p class='error-msg'>❌ Please <a href='login.php'>login</a> to complete checkout.</p>";
+    } elseif (!empty($_SESSION['cart'])) {
         $total = 0;
         foreach ($_SESSION['cart'] as $id => $item) {
             $total += $item['price'] * $item['quantity'];
         }
 
-        // Use PHP date for timestamp (works in MySQL and SQLite)
-        $created_at = date('Y-m-d H:i:s'); 
+        $created_at = date('Y-m-d H:i:s');
 
-        // Insert order summary
-        $stmt = $conn->prepare("INSERT INTO orders (user_id, total_amount, status, created_at) VALUES (?, ?, ?, ?)");
-        $stmt->execute([$_SESSION['user_id'], $total, 'Confirmed', $created_at]);
-        $order_id = $conn->lastInsertId();
-
-        // Insert product-level details
         foreach ($_SESSION['cart'] as $id => $item) {
-            $stmt = $conn->prepare("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)");
-            $stmt->execute([$order_id, $id, $item['quantity'], $item['price']]);
+            $subtotal = $item['price'] * $item['quantity'];
+            $stmt = $conn->prepare("INSERT INTO orders (user_id, product_id, quantity, total_price, total_amount, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            $stmt->execute([$user_id, $id, $item['quantity'], $subtotal, $total, 'Confirmed', $created_at]);
         }
 
-        // Clear cart
         $_SESSION['cart'] = [];
 
         echo "<h2 class='page-title'>💳 Payment Gateway</h2>";
-        echo "<p>✅ Order #{$order_id} confirmed successfully!</p>";
+        echo "<p>✅ Order confirmed successfully!</p>";
         echo "<p>Redirecting to My Orders...</p>";
 
         echo "<script>

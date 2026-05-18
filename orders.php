@@ -25,6 +25,7 @@ if ($user_id) {
 } else {
     $productOrders = [];
     $orderSummary = [];
+    echo "<p class='error-msg'>❌ Please <a href='login.php'>login</a> to view your orders.</p>";
 }
 ?>
 
