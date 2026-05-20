@@ -4,23 +4,27 @@ include("includes/db.php");
 // Clear old products
 $conn->exec("DELETE FROM products");
 
-// Insert products with local image paths and separated categories
-$conn->exec("INSERT INTO products(name,description,price,image,category) VALUES
--- Seeds & Nuts
-('Organic Oats','High-fiber breakfast oats',250,'images/oats.jpg','seedsnuts'),
-('Almonds','Rich in protein and healthy fats',600,'images/almonds.jpg','seedsnuts'),
-('Chia Seeds','Superfood with omega-3 and fiber',450,'images/chia.jpg','seedsnuts'),
-('Peanut Butter','Natural protein spread',350,'images/peanut.jpg','seedsnuts'),
-('Honey','Natural sweetener with antioxidants',400,'images/honey.jpg','seedsnuts'),
+// Insert products with corrected categories
+$sql = <<<'SQL'
+INSERT INTO products(name,description,price,image,category) VALUES
+-- Seeds category
+('Organic Oats','High-fiber breakfast oats',250,'images/oats.jpg','seeds'),
+('Chia Seeds','Superfood with omega-3 and fiber',450,'images/chia.jpg','seeds'),
+('Pumpkin Seeds','Rich source of zinc and protein',300,'images/pumpkin_seeds.jpg','seeds'),
 
--- Watches
-('Smart Watch','Fitness tracking watch',2000,'images/watches.jpg','watches'),
-('Fitness Band','Tracks steps, heart rate, and sleep',1500,'images/fitness watch.jpg','watches'),
+-- Nuts category
+('Almonds','Rich in protein and healthy fats',600,'images/almonds.jpg','nuts'),
+('Peanut Butter','Natural protein spread',350,'images/peanut.jpg','nuts'),
+('Pista','Crunchy and nutritious pistachios',550,'images/pista.jpg','nuts'),
+('Walnuts','Heart-healthy walnut kernels',700,'images/walnuts.jpg','nuts'),
 
--- Medicine
-('Vitamin Tablets','Boost immunity and energy',450,'images/vitamins.jpg','medicine'),
-('Green Tea','Boosts metabolism and immunity',300,'images/tea.jpg','medicine')
-");
+-- Juices category
+('Orange Juice','Freshly squeezed orange juice',200,'images/orange_juice.jpg','juices'),
+('Apple Juice','Refreshing apple juice',220,'images/apple_juice.jpg','juices'),
+('Mango Juice','Sweet tropical mango juice',250,'images/mango_juice.jpg','juices');
+SQL;
 
-echo "✅ Products with local images added successfully, including Fitness Watch!";
+$conn->exec($sql);
+
+echo "✅ Products updated with seeds, nuts, and juices categories.";
 ?>

@@ -6,6 +6,7 @@ $conn->exec("DROP TABLE IF EXISTS users");
 $conn->exec("DROP TABLE IF EXISTS products");
 $conn->exec("DROP TABLE IF EXISTS cart");
 $conn->exec("DROP TABLE IF EXISTS orders");
+$conn->exec("DROP TABLE IF EXISTS order_items");
 
 // Create schema
 $conn->exec("CREATE TABLE users (
@@ -16,7 +17,8 @@ $conn->exec("CREATE TABLE users (
     phone TEXT,
     address TEXT,
     height REAL,
-    weight REAL
+    weight REAL,
+    profile_pic TEXT DEFAULT 'images/default_avatar.png'
 )");
 
 $conn->exec("CREATE TABLE products (
@@ -40,14 +42,20 @@ $conn->exec("CREATE TABLE cart (
 $conn->exec("CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
-    product_id INTEGER NOT NULL,
-    quantity INTEGER NOT NULL,
-    total_price REAL NOT NULL,             -- per product line
-    total_amount REAL DEFAULT 0,           -- overall order total
-    status TEXT DEFAULT 'Pending',         -- order status
+    total_amount REAL NOT NULL,
+    status TEXT DEFAULT 'Pending',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     order_date DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY(user_id) REFERENCES users(id),
+    FOREIGN KEY(user_id) REFERENCES users(id)
+)");
+
+$conn->exec("CREATE TABLE order_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    price REAL NOT NULL,
+    FOREIGN KEY(order_id) REFERENCES orders(id),
     FOREIGN KEY(product_id) REFERENCES products(id)
 )");
 
